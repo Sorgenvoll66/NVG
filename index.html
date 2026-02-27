@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Das System Neunkirchen — NVG-Skandal Analyse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,300;1,8..60,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d0d0d;
+    --paper: #f5f0e8;
+    --cream: #ede8dc;
+    --red: #b5001f;
+    --red-dark: #8a0018;
+    --gold: #c9a227;
+    --grey-light: #e8e3d8;
+    --grey-mid: #9a9488;
+    --grey-dark: #4a453e;
+    --spd-red: #e2001a;
+    --navy-accent: #003479;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 18px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── MASTHEAD ─────────────────────────────────────────── */
+  .masthead {
+    background: var(--ink);
+    padding: 12px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 3px solid var(--red);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .masthead-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--grey-mid);
+  }
+  .masthead-brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: -0.02em;
+  }
+  .masthead-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--grey-mid);
+    letter-spacing: 0.05em;
+  }
+
+  /* ── HERO ─────────────────────────────────────────────── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    background: var(--ink);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        rgba(255,255,255,0.015) 0px,
+        rgba(255,255,255,0.015) 1px,
+        transparent 1px,
+        transparent 60px
+      ),
+      repeating-linear-gradient(
+        0deg,
+        rgba(255,255,255,0.015) 0px,
+        rgba(255,255,255,0.015) 1px,
+        transparent 1px,
+        transparent 60px
+      );
+  }
+
+  .hero-noise {
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+
+  /* Foto-Platzhalter oben im Hero */
+  .hero-image-zone {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 55%;
+    overflow: hidden;
+  }
+  .hero-image-placeholder {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 40%, #0f3460 70%, #1a1a2e 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .hero-image-placeholder::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 50%, var(--ink) 100%);
+  }
+  .photo-placeholder-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.25);
+    text-transform: uppercase;
+    text-align: center;
+    z-index: 1;
+  }
+  .photo-icon {
+    font-size: 48px;
+    display: block;
+    margin-bottom: 12px;
+    opacity: 0.2;
+  }
+
+  /* NVG Bus silhouette decorative */
+  .hero-bus-graphic {
+    position: absolute;
+    bottom: 30%;
+    right: -20px;
+    width: 420px;
+    opacity: 0.06;
+    pointer-events: none;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 10;
+    padding: 60px 60px 80px;
+    max-width: 900px;
+  }
+
+  .hero-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.8s ease 0.2s both;
+  }
+  .kicker-bar {
+    width: 28px;
+    height: 3px;
+    background: var(--red);
+  }
+  .kicker-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #fff;
+  }
+
+  .hero-headline {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(48px, 7vw, 96px);
+    font-weight: 900;
+    line-height: 0.95;
+    color: #fff;
+    letter-spacing: -0.03em;
+    margin-bottom: 8px;
+    animation: fadeUp 0.8s ease 0.35s both;
+  }
+  .hero-headline em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero-sub {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(20px, 2.5vw, 30px);
+    font-weight: 700;
+    font-style: italic;
+    color: rgba(255,255,255,0.55);
+    margin-bottom: 36px;
+    animation: fadeUp 0.8s ease 0.45s both;
+  }
+
+  .hero-deck {
+    font-size: 16px;
+    line-height: 1.65;
+    color: rgba(255,255,255,0.7);
+    max-width: 580px;
+    margin-bottom: 40px;
+    animation: fadeUp 0.8s ease 0.55s both;
+  }
+
+  .hero-meta {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    animation: fadeUp 0.8s ease 0.65s both;
+  }
+  .hero-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border: 1px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.5);
+  }
+  .hero-tag.hot {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+  }
+
+  .hero-scroll-hint {
+    position: absolute;
+    bottom: 30px;
+    right: 60px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.2);
+    text-transform: uppercase;
+    writing-mode: vertical-rl;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    animation: fadeUp 1s ease 1s both;
+  }
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.3), transparent);
+    animation: scrollPulse 2s ease infinite;
+  }
+
+  /* ── LAYOUT ───────────────────────────────────────────── */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+
+  /* ── INTRO STRIP ──────────────────────────────────────── */
+  .intro-strip {
+    background: var(--red);
+    padding: 28px 0;
+  }
+  .intro-strip-inner {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: rgba(255,255,255,0.2);
+  }
+  .stat-cell {
+    background: var(--red);
+    padding: 20px 36px;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 42px;
+    font-weight: 900;
+    color: #fff;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.65);
+  }
+
+  /* ── ARTICLE BODY ─────────────────────────────────────── */
+  .article-wrap {
+    padding: 80px 0;
+  }
+
+  .article-grid {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 60px;
+    align-items: start;
+  }
+
+  .article-body p {
+    margin-bottom: 1.6em;
+    font-size: 17px;
+    line-height: 1.8;
+    color: #1a1714;
+  }
+
+  .article-body p.lead {
+    font-size: 21px;
+    font-weight: 300;
+    line-height: 1.65;
+    color: var(--grey-dark);
+    margin-bottom: 2em;
+    border-left: 3px solid var(--gold);
+    padding-left: 24px;
+  }
+
+  .chapter-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .chapter-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--grey-light);
+  }
+
+  .chapter-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 3.5vw, 42px);
+    font-weight: 900;
+    line-height: 1.1;
+    color: var(--ink);
+    margin-bottom: 28px;
+    letter-spacing: -0.02em;
+  }
+
+  .chapter-title em {
+    font-style: italic;
+    color: var(--red);
+  }
+
+  /* ── PULL QUOTE ───────────────────────────────────────── */
+  .pull-quote {
+    position: relative;
+    background: var(--ink);
+    color: #fff;
+    padding: 40px 48px;
+    margin: 48px -20px;
+    overflow: hidden;
+  }
+  .pull-quote::before {
+    content: '\201C';
+    position: absolute;
+    top: -20px;
+    left: 20px;
+    font-family: 'Playfair Display', serif;
+    font-size: 200px;
+    color: var(--red);
+    opacity: 0.3;
+    line-height: 1;
+    pointer-events: none;
+  }
+  .pull-quote blockquote {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(18px, 2vw, 24px);
+    font-style: italic;
+    font-weight: 700;
+    line-height: 1.5;
+    color: #fff;
+    position: relative;
+    z-index: 1;
+    margin-bottom: 16px;
+  }
+  .pull-quote cite {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--grey-mid);
+    font-style: normal;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── PHOTO PLACEHOLDER ────────────────────────────────── */
+  .photo-block {
+    margin: 40px 0;
+    position: relative;
+  }
+  .photo-real {
+    width: 100%;
+    height: 340px;
+    object-fit: cover;
+    display: block;
+  }
+  .photo-real.portrait {
+    height: 420px;
+    object-fit: cover;
+    object-position: top center;
+  }
+  .photo-real.screenshot {
+    height: auto;
+    max-height: 500px;
+    object-fit: contain;
+    background: #1a1a1a;
+  }
+  .photo-caption {
+    padding: 10px 0 0;
+    font-size: 13px;
+    color: var(--grey-mid);
+    font-style: italic;
+    border-top: 1px solid var(--grey-light);
+  }
+
+  /* ── SIDEBAR ──────────────────────────────────────────── */
+  .sidebar {
+    position: sticky;
+    top: 80px;
+  }
+
+  .sidebar-card {
+    background: var(--cream);
+    border: 1px solid var(--grey-light);
+    padding: 28px;
+    margin-bottom: 28px;
+    border-top: 3px solid var(--red);
+  }
+
+  .sidebar-card h3 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 16px;
+  }
+
+  .sidebar-card p {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--grey-dark);
+    margin-bottom: 12px;
+  }
+
+  .sidebar-card p:last-child { margin-bottom: 0; }
+
+  .person-entry {
+    display: flex;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--grey-light);
+    align-items: flex-start;
+  }
+  .person-entry:last-child { border-bottom: none; }
+
+  .person-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2d3748, #1a2035);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: rgba(255,255,255,0.3);
+    border: 2px solid var(--grey-light);
+  }
+  .person-info strong {
+    display: block;
+    font-family: 'Source Serif 4', serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 2px;
+  }
+  .person-info span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--grey-mid);
+    letter-spacing: 0.05em;
+  }
+  .person-info .verdict {
+    display: inline-block;
+    margin-top: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    background: var(--red);
+    color: #fff;
+  }
+  .person-info .verdict.amber {
+    background: var(--red);
+    color: #fff;
+  }
+  .person-info .verdict.yellow {
+    background: var(--red);
+    color: #fff;
+  }
+
+  /* ── TIMELINE ─────────────────────────────────────────── */
+  .timeline-section {
+    background: var(--ink);
+    padding: 80px 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .timeline-section::before {
+    content: 'CHRONOLOGIE';
+    position: absolute;
+    top: 40px;
+    right: -20px;
+    font-family: 'Playfair Display', serif;
+    font-size: 120px;
+    font-weight: 900;
+    color: rgba(255,255,255,0.02);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .timeline-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 42px;
+    font-weight: 900;
+    color: #fff;
+    margin-bottom: 48px;
+    letter-spacing: -0.02em;
+  }
+  .timeline-title span { color: var(--gold); font-style: italic; }
+
+  .timeline {
+    position: relative;
+    padding-left: 40px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--red), var(--gold), var(--red));
+    opacity: 0.4;
+  }
+
+  .tl-item {
+    position: relative;
+    padding-bottom: 36px;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: all 0.5s ease;
+  }
+  .tl-item.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .tl-dot {
+    position: absolute;
+    left: -47px;
+    top: 6px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--red);
+    border: 2px solid var(--ink);
+    box-shadow: 0 0 0 3px rgba(181,0,31,0.3);
+  }
+  .tl-dot.major {
+    background: var(--gold);
+    box-shadow: 0 0 0 3px rgba(201,162,39,0.3);
+    width: 18px;
+    height: 18px;
+    left: -49px;
+  }
+
+  .tl-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+
+  .tl-headline {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+
+  .tl-body {
+    font-size: 14px;
+    line-height: 1.65;
+    color: rgba(255,255,255,0.55);
+  }
+
+  /* ── ALERT BOXES ──────────────────────────────────────── */
+  .alert-box {
+    border-left: 4px solid var(--red);
+    background: rgba(181,0,31,0.07);
+    padding: 20px 24px;
+    margin: 36px 0;
+  }
+  .alert-box.gold {
+    border-color: var(--gold);
+    background: rgba(201,162,39,0.07);
+  }
+  .alert-box strong {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 8px;
+  }
+  .alert-box.gold strong { color: #9a7500; }
+  .alert-box p {
+    font-size: 15px !important;
+    color: var(--grey-dark) !important;
+    margin: 0 !important;
+    line-height: 1.65 !important;
+  }
+
+  /* ── FACTS BOX ────────────────────────────────────────── */
+  .facts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2px;
+    background: var(--grey-light);
+    margin: 40px 0;
+  }
+  .fact-cell {
+    background: #fff;
+    padding: 20px 24px;
+  }
+  .fact-cell .num {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--red);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .fact-cell .desc {
+    font-size: 13px;
+    color: var(--grey-dark);
+    line-height: 1.5;
+  }
+
+  /* ── FINAL VERDICT ────────────────────────────────────── */
+  .verdict-section {
+    background: var(--red);
+    padding: 80px 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .verdict-section::after {
+    content: 'FAZIT';
+    position: absolute;
+    bottom: -40px;
+    right: -10px;
+    font-family: 'Playfair Display', serif;
+    font-size: 200px;
+    font-weight: 900;
+    color: rgba(0,0,0,0.1);
+    line-height: 1;
+    pointer-events: none;
+  }
+  .verdict-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 4vw, 56px);
+    font-weight: 900;
+    color: #fff;
+    line-height: 1.1;
+    margin-bottom: 32px;
+    letter-spacing: -0.02em;
+  }
+  .verdict-body p {
+    font-size: 17px;
+    line-height: 1.75;
+    color: rgba(255,255,255,0.82);
+    margin-bottom: 1.4em;
+  }
+  .verdict-body strong {
+    color: #fff;
+    font-weight: 700;
+  }
+
+  /* ── FOOTER ───────────────────────────────────────────── */
+  footer {
+    background: #0a0a0a;
+    padding: 40px;
+    text-align: center;
+    border-top: 1px solid #1a1a1a;
+  }
+  footer p {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #444;
+    letter-spacing: 0.1em;
+    margin-bottom: 4px;
+  }
+
+  /* ── DIVIDERS ─────────────────────────────────────────── */
+  .section-divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--grey-light), transparent);
+    margin: 56px 0;
+  }
+
+  /* ── HIGHLIGHT TEXT ───────────────────────────────────── */
+  .hl { color: var(--red); font-weight: 600; }
+  .hl-gold { color: #7a5c00; background: rgba(201,162,39,0.15); padding: 1px 4px; }
+  strong.actor { color: var(--ink); font-weight: 700; }
+
+  /* ── ANIMATIONS ───────────────────────────────────────── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes scrollPulse {
+    0%, 100% { transform: scaleY(1); opacity: 0.5; }
+    50% { transform: scaleY(1.5); opacity: 1; }
+  }
+
+  /* Reveal on scroll */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Respect reduced motion preferences */
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+    .reveal { opacity: 1 !important; transform: none !important; }
+    .tl-item { opacity: 1 !important; transform: none !important; }
+  }
+  /* ── RESPONSIVE ───────────────────────────────────────── */
+  @media (max-width: 900px) {
+    .article-grid { grid-template-columns: 1fr; }
+    .sidebar { position: static; }
+    .masthead { padding: 12px 20px; }
+    .hero-content { padding: 40px 24px 60px; }
+    /* Mobile hero readability: darken image + add gradient behind text */
+    .hero { min-height: 100svh; }
+    .hero-content {
+      padding: 40px 24px 60px;
+      margin-top: auto;
+      background: linear-gradient(to top, rgba(13,13,13,0.85) 0%, rgba(13,13,13,0.6) 60%, rgba(13,13,13,0) 100%);
+    }
+    .hero-image-zone { height: 70%; }
+    .hero-image-zone img { opacity: 0.85 !important; }
+    .hero-image-placeholder::after {
+      background: linear-gradient(to bottom, rgba(13,13,13,0) 10%, rgba(13,13,13,0.55) 45%, var(--ink) 100%);
+    }
+    .hero-sub { color: rgba(255,255,255,0.72); }
+    .hero-deck { color: rgba(255,255,255,0.82); }
+    .container { padding: 0 20px; }
+    .intro-strip-inner { grid-template-columns: 1fr; }
+    .facts-grid { grid-template-columns: 1fr; }
+    .pull-quote { margin: 36px 0; }
+  }
+
+  @media (max-width: 480px) {
+    body { font-size: 16px; }
+
+    .hero-content {
+      padding: 28px 18px 44px;
+      margin-top: auto;
+      background: linear-gradient(to top, rgba(13,13,13,0.88) 0%, rgba(13,13,13,0.65) 65%, rgba(13,13,13,0) 100%);
+    }
+    .hero-meta { flex-wrap: wrap; gap: 10px; }
+    .hero-scroll-hint { display: none; }
+
+    .photo-real { height: 260px; }
+    .photo-real.portrait { height: 320px; }
+    .photo-real.screenshot { max-height: 65vh; }
+
+    .pull-quote { padding: 26px 20px; }
+    .sidebar-card { padding: 18px; }
+    .person-info .verdict { font-size: 10px; }
+  }
+
+  @media print {
+    * { box-shadow: none !important; text-shadow: none !important; }
+    body { background: #fff !important; color: #000 !important; }
+
+    /* Avoid sticky/overlay artifacts */
+    .masthead { position: static !important; border-bottom: 1px solid #000 !important; }
+    .hero-bg, .hero-noise, .hero-scroll-hint, .hero-bus-graphic { display: none !important; }
+
+    /* Never hide content when printing */
+    .reveal { opacity: 1 !important; transform: none !important; }
+    .tl-item { opacity: 1 !important; transform: none !important; }
+
+    /* Neutralize big dark blocks */
+    .hero, .timeline-section, .verdict-section, .pull-quote {
+      background: #fff !important;
+      color: #000 !important;
+      border: 1px solid #000 !important;
+    }
+    .pull-quote::before { display: none !important; }
+    .pull-quote blockquote, .pull-quote cite { color: #000 !important; }
+
+    /* One-column layout */
+    .container { max-width: none !important; padding: 0 16mm !important; }
+    .article-grid { grid-template-columns: 1fr !important; gap: 0 !important; }
+    .sidebar { position: static !important; }
+
+    /* Prevent image cropping */
+    .photo-real { height: auto !important; max-height: none !important; object-fit: contain !important; }
+
+    /* Avoid awkward page breaks */
+    .chapter-label, .chapter-title { page-break-after: avoid; }
+    .photo-block, .pull-quote, .alert-box, .facts-grid { break-inside: avoid; page-break-inside: avoid; }
+
+    /* Show URLs for citations */
+    a::after { content: " (" attr(href) ")"; font-size: 9pt; }
+  }
+</style>
+</head>
+<body>
+
+<!-- MASTHEAD -->
+<header class="masthead">
+  <span class="masthead-label">Politische Analyse</span>
+  <span class="masthead-brand">Das System Neunkirchen</span>
+  <span class="masthead-date">Februar 2026</span>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-noise"></div>
+  <div class="hero-image-zone">
+    <div class="hero-image-placeholder">
+      <img src="nvg_hauptstelle_wikipedia.jpg" alt="NVG Hauptstelle Neunkirchen" style="width:100%;height:100%;object-fit:cover;opacity:0.55;display:block;">
+    </div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-kicker">
+      <span class="kicker-bar"></span>
+      <span class="kicker-text">Investigative Analyse · NVG-Skandal Saarland</span>
+    </div>
+    <h1 class="hero-headline">Das System<br><em>Neunkirchen</em></h1>
+    <p class="hero-sub">Filz, Macht und illegale Parteispenden — wie die Saar-SPD sich ein kommunales Unternehmen zur Beute machte</p>
+    <p class="hero-deck">
+      Seit Sommer 2025 erschüttert ein Skandal beispiellosen Ausmaßes die Kreisstadt Neunkirchen und die gesamte Saar-SPD um ihre Vorsitzende Anke Rehlinger. Was als Geschichte über kostenlose Busfahrten begann, ist heute ein Komplex aus mutmaßlicher Untreue in 172 Fällen, illegaler Parteienfinanzierung, Stimmzettelmanipulation — und einer Parteispende, von der der Generalsekretär der SPD direkt profitiert haben soll.
+    </p>
+    <div class="hero-meta">
+      <span class="hero-tag hot">Exklusiv-Analyse</span>
+      <span class="hero-tag">Laufende Ermittlungen</span>
+      <span class="hero-tag">Stand: Feb. 2026</span>
+    </div>
+  </div>
+  <div class="hero-scroll-hint">
+    <span class="scroll-line"></span>
+    Weiterlesen
+  </div>
+</section>
+
+<!-- STAT STRIP -->
+<div class="intro-strip">
+  <div class="container">
+    <div class="intro-strip-inner">
+      <div class="stat-cell">
+        <div class="stat-num">172</div>
+        <div class="stat-label">Dokumentierte Nullerfahrten (2012–2025)</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-num">2,85 Mio.</div>
+        <div class="stat-label">Euro mutmaßlich illegaler Sonderzulagen</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-num">5.000 €</div>
+        <div class="stat-label">Illegale Barspende an SPD-Ortsverein</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HAUPTARTIKEL -->
+<main class="article-wrap">
+  <div class="container">
+    <div class="article-grid">
+
+      <!-- HAUPTTEXT -->
+      <article class="article-body">
+
+        <!-- NVG Foto zu Beginn -->
+        <div class="photo-block reveal" style="margin-bottom:48px;">
+          <img src="nvg_hauptstelle_wikipedia.jpg" alt="NVG Hauptstelle Neunkirchen" class="photo-real" style="height:380px;">
+          <p class="photo-caption">Die Neunkircher Verkehrs-Gesellschaft (NVG) — zu 100 Prozent im öffentlichen Eigentum, jahrzehntelang von einer SPD-Clique als Selbstbedienungsladen genutzt. | Foto: Gripweed, <a href="https://commons.wikimedia.org/w/index.php?curid=20412336" target="_blank" style="color:var(--grey-mid)">CC BY-SA 3.0</a></p>
+        </div>
+
+        <!-- KAPITEL 1 -->
+        <div class="reveal">
+          <div class="chapter-label">Kapitel I</div>
+          <h2 class="chapter-title">Wie alles begann — <em>die Nullerfahrten</em></h2>
+          <p class="lead">Es begann mit einem unscheinbaren Kassenbon: 0,00 Euro. Immer wieder 0,00 Euro. 172 Mal dokumentiert. So viel zahlten städtische Ämter, Schulen — und SPD-Ortsvereine — für Busfahrten des kommunalen Verkehrsunternehmens NVG. Ein System, das jahrzehntelang niemand stoppte.</p>
+          <p>Als die Saarbrücker Zeitung im August 2025 erste Recherchen veröffentlichte, ahnte wohl noch niemand, wie weit der Sumpf reicht. Betriebsausflüge zu Weinproben in der Pfalz, Restaurantbesuche, mehrtägige Touren — finanziert von einem Unternehmen, das zu 60 Prozent der Stadt Neunkirchen und zu 40 Prozent dem Landkreis gehört. Bezahlt also letztlich von den Steuerzahlerinnen und Steuerzahlern.</p>
+          <p>Oberbürgermeister <strong class="actor">Jörg Aumann (SPD)</strong>, gleichzeitig Aufsichtsratsvorsitzender der NVG, reagierte zunächst entschlossen: Er stellte Geschäftsführer <strong class="actor">Pascal Koch</strong> und Betriebsratsvorsitzenden <strong class="actor">Heiko Schaufert (SPD)</strong> frei und erstattete Strafanzeige. Noch konnte er sich als Aufklärer inszenieren. Doch das sollte nicht lange so bleiben.</p>
+        </div>
+
+
+        <div class="section-divider"></div>
+
+        <!-- KAPITEL 2 -->
+        <div class="reveal">
+          <div class="chapter-label">Kapitel II</div>
+          <h2 class="chapter-title">Das Storchenfest — <em>und die Spur zu Limbacher</em></h2>
+          <p>Beleg Nummer 323 vom 5. September 2024 ist das Herzstück des parteirechtlichen Skandals. Die offizielle „Zahlungsanweisung“ der NVG dokumentiert eine Barzahlung von 5.000 Euro an <span class="hl">„Heiko Schaufert SPD Ortsvorsteher“</span> — für das „Storchenfest“ seines Ortsvereins. Zwei Tage vor Veranstaltungsbeginn. Ohne Quittung.</p>
+          <p>Das Fest am 7. und 8. September 2024 in Neunkirchen-Oberstadt war zweifelsfrei eine SPD-Parteifeier: Das offizielle Plakat zeigte das rote SPD-Logo, Live-Bands spielten, Freibier floss — und auf den Werbematerialien prangte der Name eines Mannes, der heute als einer der prominentesten SPD-Funktionäre im Saarland gilt.</p>
+          <div class="photo-block reveal">
+            <img src="screenshot_limbacher_posting.jpg" alt="Screenshot: Limbachers Facebook-Post zum Storchenfest (später gelöscht)" class="photo-real screenshot">
+            <p class="photo-caption">Der gelöschte Facebook-Post: Esra Limbacher (SPD) postete Fotos vom Storchenfest 2024 — und löschte sie später. Die Löschung räumte er selbst ein: sie hätte „transparenter kommuniziert werden müssen“. (Screenshot: Facebook / Esra Limbacher, archiviert)</p>
+          </div>
+        </div>
+
+        <div class="reveal">
+          <p><strong class="hl">Esra Limbacher</strong> — SPD-Bundestagsabgeordneter, SPD-Generalsekretär Saar, Spitzenkandidat für die Bundestagswahl. Er war beim Storchenfest 2024 anwesend. Sein Name stand auf dem Werbeplakat. Er postete Fotos auf Facebook.</p>
+          <p>Dann löschte er den Post.</p>
+        </div>
+
+        <div class="photo-block reveal">
+          <img src="limbacher_facebook.jpg" alt="Esra Limbacher (SPD), Generalsekretär Saar" class="photo-real portrait">
+          <p class="photo-caption">Esra Limbacher (SPD) — Generalsekretär der Saar-SPD, Bundestagsabgeordneter, Vorsitzender der Seeheimer, Namensträger auf dem Storchenfest-Werbeplakat und Löscher eines Facebook-Posts. Seine volle Rolle im Skandal ist bis heute politisch nicht aufgearbeitet. (Foto: Facebook / Esra Limbacher)</p>
+        </div>
+
+        <div>
+          <p>Die Löschung des Beitrags räumte Limbacher selbst ein — diese „hätte transparenter kommuniziert werden müssen“. Eine bemerkenswert weiche Formulierung für einen Vorgang, der politisch brisant ist: Ein Landes- und Bundesfunktionär der SPD war Gastgeber-Gesicht einer Veranstaltung, die mit mutmaßlich illegalem Geld aus der Stadtkasse mitfinanziert wurde. Rehlinger beauftragte ihn zunächst sogar als Aufklärer des Skandals.</p>
+        </div>
+
+        <div class="alert-box reveal">
+          <strong>⚠ Ungeklärte Kernfrage</strong>
+          <p>Die Bundestagsverwaltung hat die 5.000-Euro-Zahlung als illegale Parteispende eingestuft. Die SPD hat das Geld vorsorglich abgeführt. Die abschließende Bewertung und mögliche Sanktionen (bis zu 15.000 Euro Strafe) stehen bis heute aus. Limbachers volle politische Verantwortung ist ebenfalls nicht aufgearbeitet.</p>
+        </div>
+
+        <div class="reveal">
+          <p>Die Chronologie des SPD-Krisenmanagements gleicht einer Abfolge von Fehlgriffen. Nachdem Anke Rehlinger ihren eigenen Generalsekretär Limbacher zunächst als Aufklärer benannt hatte und dies nicht haltbar war, folgte der nächste Versuch: <span class="hl">Sebastian Thul,</span> Vorsitzender des SPD-Stadtverbandes Neunkirchen. Rehlinger erklärte in einem SZ-Interview: „Ich habe Sebastian Thul, den Stadtverbandsvorsitzenden, damit beauftragt, jeden Stein umzudrehen und alle Verknüpfungen zwischen der NVG und der SPD zu überprüfen.“</p>
+        </div>
+
+        <div class="photo-block reveal">
+          <img src="rehlinger_wikipedia.jpg" alt="Ministerpräsidentin Anke Rehlinger (SPD)" class="photo-real portrait">
+          <p class="photo-caption">Ministerpräsidentin Anke Rehlinger (SPD): Landespartei-Chefin und politisch Verantwortliche für das Krisenmanagement der Saar-SPD. Wochen des Schweigens, dann zwei verstrickte Aufklärer — und eine Sprachregelung, die nicht trägt. | Foto: Sandro Halank, Wikimedia Commons, <a href="https://commons.wikimedia.org/w/index.php?curid=116495775" target="_blank" style="color:var(--grey-mid)">CC BY-SA 4.0</a></p>
+        </div>
+
+        <div class="reveal">
+          <p>Das Problem: Thul ist nicht irgendein lokaler Parteifunktionär. Er ist Staatssekretär im saarländischen Umwelt- und Verkehrsministerium — also im Haus, das politische Zuständigkeit für den öffentlichen Personennahverkehr im Saarland trägt. Und er ist, wie die SZ recherchierte, selbst Nutznießer des Systems, das er aufklären sollte: Der SPD-Stadtverband unter seiner Führung war mit einem NVG-Bus ohne Rechnung zum traditionellen Heringsessen der Saar-SPD nach Siersburg gefahren — eine Freifahrt auf Steuerzahlerkosten, genau das Muster, das den Skandal ausgelöst hatte. Thul bestätigte den Vorgang auf SZ-Anfrage. Die Rechnung — 1.300 Euro — wurde erst nachträglich gestellt und beglichen, nachdem die Saarbrücker Zeitung anfragte.</p>
+        </div>
+
+        <div class="pull-quote reveal">
+          <blockquote>„Wir wundern uns, dass Frau Rehlinger den Stadtverbandsvorsitzenden der SPD Neunkirchen als Aufklärer ausgerufen hat — immerhin hat Thul die NVG-Freifahrt seines SPD-Verbands zu verantworten.“</blockquote>
+          <cite>— Frank Wagner, CDU-Generalsekretär Saar</cite>
+        </div>
+
+        <div class="reveal">
+          <p>Thul zog schließlich Konsequenzen und kündigte an, beim SPD-Stadtverbandsvorsitz nicht erneut zu kandidieren. Sein Staatssekretärsamt im Verkehrsministerium behält er. Ein Staatssekretär, der mit einem kommunalen Verkehrsunternehmen kostenlos zur SPD-Parteiveranstaltung fährt, ein Aufklärungsauftrag, der folgerichtig scheiterte — und ein Ministerium, das politisch genau für die Branche zuständig ist, in der der Skandal stattfand. Dass Rehlinger ausgerechnet ihn als Aufklärer ausrief, sagt viel darüber aus, wie ernst die Aufklärungsbereitschaft der Saar-SPD zu Beginn der Krise war.</p>
+        </div>
+
+        <div class="section-divider"></div>
+
+        <!-- KAPITEL 3 -->
+        <div class="reveal">
+          <div class="chapter-label">Kapitel III</div>
+          <h2 class="chapter-title">Die <em>Berlin-Fahrt</em> — Aumann als Nutznießer</h2>
+          <p>Am 7. Januar 2025 klingelt in der NVG-Geschäftsführung das Telefon. Am Apparat: <span class="hl">„Nummer 1“</span> — der interne Code für OB Aumann. Koch schaltet auf Lautsprecher. „Pascal, du musst mir aus der Patsche helfen. Ich brauche zwei Fahrer.“ So berichten Koch und Schaufert der Saarbrücker Zeitung.</p>
+          <p>Drei Tage später, am 10. Januar, chauffieren zwei NVG-Mitarbeiter — darunter Schaufert selbst — den Oberbürgermeister von einer Beerdigung in Neunkirchen-Furpach zum SPD-Bundesparteitag nach Berlin. Dinner beim Burger King auf der Autobahn. Aumann schläft auf der Rückbank. Gegen 20 Uhr Berlin, gegen 2.30 Uhr zurück in Neunkirchen. Am nächsten Morgen: eine WhatsApp von Aumann mit lachenden Emojis und Herzchen.</p>
+          <p>Die Kosten für die Parteitagsfahrt von Aumann: <span class="hl">1.387,39 Euro</span>. Rechnung an Aumann oder die SPD: keine. Aumanns Version: Freundschaftsdienst, er habe nicht gewusst, dass Koch die Fahrer bezahlt. </p>
+        </div>
+
+        <div class="photo-block reveal">
+          <img src="aumann_wikipedia.jpg" alt="Oberbürgermeister Jörg Aumann (SPD)" class="photo-real portrait">
+          <p class="photo-caption">Oberbürgermeister Jörg Aumann (SPD): Aufsichtsratschef der NVG, ehem. stellv. SPD-Landesvorsitzender — und mittendrin in einem Skandal, dessen Aufklärung er selbst behindert haben soll. | Foto: Brigitte Neufang-Hartmuth, <a href="https://commons.wikimedia.org/w/index.php?curid=82765965" target="_blank" style="color:var(--grey-mid)">CC BY-SA 4.0</a></p>
+        </div>
+
+        <div class="section-divider"></div>
+
+        <!-- KAPITEL 4 -->
+        <div class="reveal">
+          <div class="chapter-label">Kapitel IV</div>
+          <h2 class="chapter-title">Das System der <em>Angst</em></h2>
+          <p>Da Skandal auf Skandal folgte, gab die NVG-Interimsgeschäftsführung im Oktober 2025 bei der <span class="hl">Frankfurter Wirtschaftsprüfungsgesellschaft Teneo</span> ein Gutachten in Auftrag, das alle Bücher prüfen, Mitarbeiter befragen und mit freier Hand aufklären sollte — flankiert von einer zusätzlich beauftragten Düsseldorfer Rechtsanwältin zur juristischen Bewertung der Ergebnisse.</p> 
+          <p>Das Teneo-Gutachten enthüllt eine Dimension des Skandals, die weit über Buchhaltungsfehler hinausgeht. Bei der NVG existierte laut Bericht ein <span class="hl">„System der Angst“</span>, aufgebaut über Jahre durch eine Gruppe um Betriebsratschef Heiko Schaufert und seine Vertrauten — die er intern „seine Hunde“ nannte.</p>
+          <p>NVG-Mitarbeiter berichten von verbalen Drohungen („Ich mache deinen Kopf ab“), rassistischen Beleidigungen, Kündigungsdrohungen für alle, die sich dem Lager Schaufert nicht unterordneten. Und von einer Einstellungspraxis, die in einem Rechtsstaat undenkbar sein sollte: <span class="hl">Wer keinen SPD-Beitrittsantrag unterschrieb, bekam keinen Festvertrag.</span></p>
+        </div>
+
+        <div class="facts-grid reveal">
+          <div class="fact-cell">
+            <div class="num">6+</div>
+            <div class="desc">NVG-Mitarbeiter sagen aus: SPD-Beitritt war inoffizielle Beschäftigungsvoraussetzung</div>
+          </div>
+          <div class="fact-cell">
+            <div class="num">172</div>
+            <div class="desc">Gratisfahrten — jede einzelne als Untreue eingestuft, auch wenn Rechnungen nachträglich bezahlt wurden</div>
+          </div>
+          <div class="fact-cell">
+            <div class="num">208.240 €</div>
+            <div class="desc">Sponsoring und Spenden aus der NVG-Kasse (2020–2024) ohne Aufsichtsratsbeschluss</div>
+          </div>
+          <div class="fact-cell">
+            <div class="num">2012</div>
+            <div class="desc">Beginn der dokumentierten Zulagenpraxis — 13 Jahre unentdeckt oder ungestoppt</div>
+          </div>
+        </div>
+
+        <div class="reveal">
+          <p>Das Gutachten nennt auch manipulierte Wahlunterlagen: Stimmzettel für Betriebsratswahlen und Kommunalwahlen sollen durch den Schaufert-Kreis geöffnet, verändert und neu ausgefüllt worden sein. Die juristische Einschätzung: <span class="hl">hinreichender Tatverdacht wegen unzulässiger Wahlbeeinflussung</span>. Auch hier ermittelt inzwischen die Staatsanwaltschaft.</p>
+          <p>Besonders pikant: Schaufert, gegen den Strafanzeige wegen mutmaßlicher Untreue in 172 Fällen läuft und dem Beihilfe zur illegalen Parteispende vorgeworfen wird, hat sich <span class="hl">trotz laufender Ermittlungen wieder zum Vorsitzenden seines SPD-Ortsvereins</span> wählen lassen — und die Saar-SPD ließ es geschehen. </p>
+        </div>
+
+        <div class="section-divider"></div>
+
+        
+        <!-- KAPITEL 5 NEU: SPONSORING -->
+        <div class="reveal">
+          <div class="chapter-label">Kapitel V</div>
+          <h2 class="chapter-title">Aumann versinkt im <em>Sponsoring-Sumpf</em></h2>
+          <p class="lead">208.240 Euro in fünf Jahren. Ohne Aufsichtsratsbeschluss. Ohne Konzept. Für Musicals, Filmpreise, Weinlounges — und einen Club, in dem der Geschäftsführer selbst Mitglied war. Was lange im Schatten der Gratisfahrten stand, ist eine eigene Dimension des Skandals.</p>
+
+          <p>Das NVG-Sponsoring wirkte nach außen lange wie ganz normales Stadtmarketing: Das Logo des kommunalen Verkehrsunternehmens auf Plakaten des Günter-Rohrbach-Filmpreises, Förderung von Musicals, Sommernachtskonzerten, einer Weinlounge. Dahinter steckte jedoch kein genehmigtes Unternehmenskonzept, sondern die Privatinitiative von Geschäftsführer <strong class="actor">Pascal Koch</strong> — der laut Teneo-Gutachten sämtliche Sponsoringgelder „ohne den Aufsichtsrat vorab zu informieren oder dessen Zustimmung einzuholen“ angewiesen hat. Jahr für Jahr, mit stetig steigenden Summen.</p>
+
+          <p>Die Empfängerliste liest sich wie ein Who's who der Neunkircher Stadtgesellschaft: <span class="hl">bis zu 15.000 Euro</span> an die Günter-Rohrbach-Filmpreis-Stiftung (2023), regelmäßig 8.500 Euro an die NK Kulturgesellschaft, Tausende Euro für Musicals wie „Marie“ und „The Prom“, für „Kriminal Tango“, für ein Motiv-Hotel am Zoo. Dazu Zahlungen an den <span class="hl">Rotary Club Neunkirchen</span> — einem Verein, in dem Koch selbst aktiv war und offenbar auch seinen Mitgliedsbeitrag über die NVG-Kasse abwickelte. Und Sachleistungen an den Karnevalsausschuss, dessen Chef Koch als NVG-Ehrenmitglied angehörte. Juristin Christiane Baltus ordnet das unmissverständlich ein: Diese Engagements waren überwiegend <span class="hl-gold">„Geschäfte außerhalb der laufenden Verwaltung“</span> — und damit nach dem NVG-Gesellschaftsvertrag zwingend aufsichtsratspflichtig.</p>
+        </div>
+
+        <div class="pull-quote reveal">
+          <blockquote>„Hat er wirklich nicht gewusst, wen Koch mit wie viel Geld in seiner Stadt sponsert?“</blockquote>
+          <cite>— Saarbrücker Zeitung an OB Aumann. Antwort: Schweigen — mit Verweis auf laufende Verfahren.</cite>
+        </div>
+
+        <div class="reveal">
+          <p>Aufsichtsratsmitglieder erklärten den Gutachtern, ihnen seien diese Aktivitäten schlicht „nicht bekannt“ gewesen. Das mag bei einfachen Ratsmitgliedern noch plausibel klingen. Beim Aufsichtsratsvorsitzenden nicht — und schon gar nicht bei <strong class="actor">Jörg Aumann</strong>, der als Oberbürgermeister teils persönlich vor Werbetafeln stand, auf denen die NVG als Sponsor vermerkt war.</p>
+
+          <p>Auf Anfrage der Saarbrücker Zeitung, wann er von Umfang und Struktur der Sponsoringpraxis erfahren habe, schwieg Aumann — mit Verweis auf laufende Verfahren. Diese Strategie ist seit dem 26. Februar 2026 endgültig nicht mehr haltbar.</p>
+        </div>
+
+        <div class="alert-box reveal">
+          <strong>🗓 Aktuell · 26. Februar 2026</strong>
+          <p>Dem SR liegt ein Sponsoring-Vertrag vom August 2022 vor, der Aumanns eigene Unterschrift trägt — für die Stadt Neunkirchen, neben NVG-Geschäftsführer Koch. Der Vertrag verpflichtet die NVG zu einer Zahlung von 10.000 Euro für den Günter-Rohrbach-Filmpreis. Aumann hatte gegenüber den Teneo-Gutachtern erklärt, er hätte einem solchen Sponsoring „vermutlich nicht zugestimmt“. Der Vertrag beweist das Gegenteil. Aumann versinkt im Sponsoring-Sumpf.</p>
+        </div>
+
+        <div class="facts-grid reveal">
+          <div class="fact-cell">
+            <div class="num">208.240 €</div>
+            <div class="desc">Gesamtes Sponsoring und Spenden der NVG 2020–2024 — ohne einen einzigen Aufsichtsratsbeschluss</div>
+          </div>
+          <div class="fact-cell">
+            <div class="num">57.024 €</div>
+            <div class="desc">Allein im Jahr 2024 — mehr als das Doppelte des Ausgangswertes von 2020</div>
+          </div>
+          <div class="fact-cell">
+            <div class="num">15.000 €</div>
+            <div class="desc">Höchster Einzelbetrag: NVG-Sponsoring für den Günter-Rohrbach-Filmpreis im Jahr 2023</div>
+          </div>
+          <div class="fact-cell">
+            <div class="num">∅ 0</div>
+            <div class="desc">Aufsichtsratsbeschlüsse zu Sponsoring und Spenden in fünf Jahren — kein einziger</div>
+          </div>
+        </div>
+
+        <div class="section-divider"></div>
+
+
+        <!-- KAPITEL 6 -->
+        <div class="reveal">
+          <div class="chapter-label">Kapitel VI</div>
+          <h2 class="chapter-title">Rehlinger und die Saar-SPD — <em>kein Problem?</em></h2>
+          <p>Auf Presseanfragen zum NVG-Skandal antwortet die Saar-SPD seit Neuestem mit einer bemerkenswerten Standardformel: Das sei <span class="hl">„ein Neunkircher Problem, kein SPD-Problem“</span>. Eine Position, die politisch kaum haltbar ist — und die symptomatisch wirkt für das Krisenmanagement der Landespartei.</p>
+          <p>Denn die Fakten sprechen eine andere Sprache. Die Profiteure der NVG-Großzügigkeit sind in erheblichem Maß SPD-Strukturen: Ortsvereine, der Stadtverband, ein Bundestagsabgeordneter mit Namen auf dem Werbeplakat einer illegal mitfinanzierten Parteifeier. Ministerpräsidentin <strong class="actor">Anke Rehlinger</strong> schwieg wochenlang, beauftragte dann mit Limbacher und Thul zwei Aufklärer, die selbst verstrickt waren.</p>
+        </div>
+
+        <div class="alert-box gold reveal">
+          <strong>🔎 Historischer Kontext</strong>
+          <p>Aumann ist nach dem Homburger OB Schneidewind bereits der zweite stellvertretende SPD-Landesvorsitzende, der sein Landesparteiamt infolge eines Skandals aufgeben muss. Das ist kein Zufall — es ist ein Muster. Die SPD regiert Neunkirchen seit 1946 ununterbrochen. Das Machtmonopol erzeugt Strukturen, in denen Kontrolle als feindlicher Akt gilt.</p>
+        </div>
+
+        <div class="reveal">
+          <p>Dass Aumann als stellvertretender SPD-Landesvorsitzender wegen eines Skandals sein Parteiamt aufgeben musste, ist keine Ausnahme — es ist Wiederholung. Schon zuvor hatte <span class="hl">Rüdiger Schneidewind,</span> langjähriger Oberbürgermeister von Homburg und ebenfalls stellvertretender SPD-Landesvorsitzender, seinen Vizeposten verloren: Beim SPD-Landesparteitag 2018 versagten ihm die Delegierten die Wiederwahl, nachdem bekannt geworden war, dass er städtische Bauhof-Mitarbeiter widerrechtlich durch eine Detektei hatte bespitzeln lassen — auf Kosten der Steuerzahler, Gesamtrechnung: über 328.000 Euro. Die juristische Aufarbeitung zog sich über Jahre. Bis heute sind nicht alle Fragen geklärt.</p>
+          <p>Zwei stellvertretende SPD-Landesvorsitzende, zwei Skandale, zwei erzwungene Rücktritte vom Parteiamt — und in beiden Fällen eine Landesparteiführung, der das Zuschauen offenbar leichter fiel als das frühzeitige Handeln. Die Frage, die sich damit unweigerlich verbindet: Welche Strukturen in der Saar-SPD machen es möglich, dass sich solche Fälle auf dieser Ebene wiederholen?</p>
+          <p class="hl">Fortsetzung folgt...</p>
+        </div>
+
+      </article>
+
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+
+        <div class="sidebar-card">
+          <h3>Die Hauptakteure</h3>
+          <div class="person-entry">
+            <div class="person-avatar">👤</div>
+            <div class="person-info">
+              <strong>Pascal Koch</strong>
+              <span>SPD · Ex-NVG-Geschäftsführer<br>27 Jahre im Amt</span>
+              <span class="verdict">Drahtzieher</span>
+            </div>
+          </div>
+          <div class="person-entry">
+            <div class="person-avatar">👤</div>
+            <div class="person-info">
+              <strong>Heiko Schaufert</strong>
+              <span>SPD · Ex-Betriebsratschef<br>Ortsvorsteher · Stadtrat</span>
+              <span class="verdict">Drahtzieher</span>
+            </div>
+          </div>
+          <div class="person-entry">
+            <div class="person-avatar">👤</div>
+            <div class="person-info">
+              <strong>Jörg Aumann</strong>
+              <span>SPD · Oberbürgermeister<br>Ex-NVG-Aufsichtsratschef<br>Ex-Vize-SPD-Landesvorsitzender</span>
+              <span class="verdict">Profiteur</span>
+            </div>
+          </div>
+          <div class="person-entry">
+            <div class="person-avatar">👤</div>
+            <div class="person-info">
+              <strong>Esra Limbacher</strong>
+              <span>SPD-Generalsekretär Saar<br>MdB · Seeheimer-Vors.</span>
+              <span class="verdict">Profiteur</span>
+            </div>
+          </div>
+          <div class="person-entry">
+            <div class="person-avatar">👤</div>
+            <div class="person-info">
+              <strong>Anke Rehlinger</strong>
+              <span>Ministerpräsidentin<br>SPD-Landesvorsitzende</span>
+              <span class="verdict amber">Gesamtverantwortung</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-card">
+          <h3>Laufende Verfahren</h3>
+          <p><strong>Staatsanwaltschaft:</strong> Ermittlungen wegen Untreue (Koch, Schaufert), Berlin-Fahrt, illegale Parteispende</p>
+          <p><strong>Kommunalaufsicht:</strong> Prüfverfahren gegen OB Aumann — nicht abgeschlossen</p>
+          <p><strong>Bundestagsverwaltung:</strong> Abschließende Bewertung 5.000-Euro-Spende — ausstehend</p>
+          <p><strong>NVG intern:</strong> Einzelfallprüfung Zulagen durch Kommunalen Arbeitgeberverband Saar</p>
+        </div>
+
+        <div class="sidebar-card">
+          <h3>Rechtslage Parteiengesetz</h3>
+          <p>§ 25 Abs. 2 Nr. 5 PartG: <strong>Spenden von Unternehmen im öffentlichen Eigentum (&gt;25%) sind verboten.</strong> NVG: 100% öffentlich.</p>
+          <p>§ 25 Abs. 1 S. 2 PartG: <strong>Barspenden nur bis 1.000 Euro zulässig.</strong> Die 5.000 Euro überschreiten die Grenze um das Fünffache.</p>
+          <p>Drohende Sanktion: <strong>bis zu 15.000 Euro</strong> (dreifacher Betrag des illegalen Vorteils).</p>
+        </div>
+
+      </aside>
+
+    </div>
+  </div>
+</main>
+
+<!-- TIMELINE -->
+<section class="timeline-section">
+  <div class="container">
+    <h2 class="timeline-title">Chronologie des <span>Skandals</span></h2>
+    <div class="timeline">
+
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-date">September 2024</div>
+        <div class="tl-headline">Das Storchenfest — 5.000 Euro bar</div>
+        <div class="tl-body">NVG zahlt 5.000 Euro in bar an Heiko Schaufert (SPD) für das Storchenfest seines Ortsvereins. Esra Limbacher ist anwesend, Name auf Werbeplakat. Kein Stand der NVG, keine Gegenleistung.</div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot major"></div>
+        <div class="tl-date">10. Januar 2025</div>
+        <div class="tl-headline">Berlin-Fahrt: Aumann lässt sich kutschieren</div>
+        <div class="tl-body">Zwei NVG-Mitarbeiter fahren OB Aumann zum SPD-Bundesparteitag nach Berlin. Keine Rechnung. Kosten: 1.387 Euro — bezahlt vom kommunalen Unternehmen.</div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot major"></div>
+        <div class="tl-date">August 2025</div>
+        <div class="tl-headline">SZ enthüllt: 172 Nullerfahrten — Skandal bricht auf</div>
+        <div class="tl-body">Die Saarbrücker Zeitung veröffentlicht Recherchen zu jahrzehntelangen Gratisfahrten. Aumann stellt Koch und Schaufert frei, erstattet Strafanzeige — inszeniert sich als Aufklärer.</div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-date">August/September 2025</div>
+        <div class="tl-headline">Aumann lässt Aufsichtsratsvorsitz ruhen</div>
+        <div class="tl-body">Unter politischem Druck und nachdem Vorwürfe gegen ihn selbst bekannt werden, lässt Aumann seinen NVG-Aufsichtsratsvorsitz ruhen. Staatsanwaltschaft und Bundestagsverwaltung schalten sich ein.</div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-date">September 2025</div>
+        <div class="tl-headline">Koch fristlos entlassen — Betriebsrat stimmt Schaufert-Entlassung zu</div>
+        <div class="tl-body">NVG-Betriebsrat stimmt mit knapper Mehrheit (5:4) der fristlosen Entlassung von Betriebsratsvorsitzendem Schaufert zu. Koch ist bereits entlassen. Staatsanwaltschaft ermittelt.</div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-date">Oktober/November 2025</div>
+        <div class="tl-headline">Aumann will zurück — CDU droht mit Abwahlverfahren</div>
+        <div class="tl-body">Aumann kündigt Rückkehr als Aufsichtsratschef an. CDU droht mit Abwahl. Auch innerhalb der SPD Widerstand. Aumann rudert zurück — Vorsitz bleibt ruhend.</div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot major"></div>
+        <div class="tl-date">Oktober–November 2025</div>
+        <div class="tl-headline">Aumann verzichtet auf SPD-Landesvorstandsamt</div>
+        <div class="tl-body">Als zweiter Stellvertreter Rehlingers nach Schneidewind muss Aumann sein Landesparteiamt aufgeben. Der SPD-Stadtverbandsvorsitzende Thul tritt ebenfalls zurück.</div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot major"></div>
+        <div class="tl-date">Februar 2026</div>
+        <div class="tl-headline">Teneo-Gutachten: „Die Wahrheit ist noch erschreckender“</div>
+        <div class="tl-body">100-seitiger Bericht bestätigt: 172 Untreue-Fälle, 2,85 Mio. Euro tarifwidrige Zulagen, Einschüchterungssystem, Wahlmanipulation. CDU: „Nur die Spitze des Eisbergs.“ Ermittlungen laufen. Aumann will OB bleiben.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- FAZIT / VERDICT -->
+<section class="verdict-section">
+  <div class="container">
+    <h2 class="verdict-title">Das politische Fazit:<br>Wer trägt Verantwortung?</h2>
+    <div class="verdict-body">
+      <p>Der NVG-Skandal ist kein Neunkircher Verwaltungsversagen. Er ist das Symptom eines jahrzehntelangen SPD-Machtmonopols, das strukturell Kontrolle verhindert hat — und einer Landespartei, die zu lange weggeschaut hat.</p>
+      <p>Die politische Verantwortung liegt <strong>lokal bei Aumann, Koch, Schaufert, Thul und Co.</strong>, die ein System der Selbstbedienung und Einschüchterung zugelassen haben. <strong>Auf Landesebene bei Esra Limbacher</strong>, dessen Rolle beim Storchenfest politisch bis heute nicht vollständig aufgearbeitet ist — und der einen kompromittierenden Post löschte — <strong>sowie bei der SPD-Landesvorsitzenden und Ministerpräsidentin Rehlinger</strong>, die zu lange schwieg, zwei verstrickte Aufklärer benannte und einen Skandal als „lokales Problem“ kleinzureden versuchte, der ihre Partei im Kern betrifft.</p>
+      <p>Das Teneo-Gutachten hat deutlich gemacht: <strong>Was wir bislang sehen, ist wohl nur die Spitze des Eisbergs.</strong> Solange die Staatsanwaltschaft ermittelt, die Kommunalaufsicht prüft und die Bundestagsverwaltung urteilt — und solange Aumann im Amt bleibt — ist dieser Skandal nicht vorbei.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>POLITISCHE ANALYSE · NVG-SKANDAL NEUNKIRCHEN</p>
+  <p>Quellengrundlage: Saarbrücker Zeitung · Saarländischer Rundfunk · Stand: Februar 2026</p>
+  <p style="margin-top:16px; color:#333; border-top:1px solid #1a1a1a; padding-top:16px; font-size:10px; line-height:1.8;">
+    <strong style="color:#555; letter-spacing:0.1em;">BILDNACHWEISE</strong><br>
+    NVG Hauptstelle: Von Gripweed – Eigenes Werk, CC BY-SA 3.0, https://commons.wikimedia.org/w/index.php?curid=20412336 ·
+    Jörg Aumann: Von Brigitte Neufang-Hartmuth (Abt. Öffentlichkeitsarbeit Kreisstadt Neunkirchen) – Amtsübergabe OB 30.09.2019, CC BY-SA 4.0, https://commons.wikimedia.org/w/index.php?curid=82765965 ·
+    Anke Rehlinger: Von Sandro Halank, Wikimedia Commons, CC BY-SA 4.0, https://commons.wikimedia.org/w/index.php?curid=116495775 ·
+    Esra Limbacher: Facebook / Esra Limbacher ·
+    Screenshot Storchenfest-Posting: Facebook / Esra Limbacher (archiviert)
+  </p>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+
+  reveals.forEach(el => observer.observe(el));
+
+  // Staggered timeline
+  const tlItems = document.querySelectorAll('.tl-item');
+  const tlObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const index = Array.from(tlItems).indexOf(entry.target);
+        setTimeout(() => entry.target.classList.add('visible'), index * 120);
+        tlObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.05, rootMargin: '0px 0px -40px 0px' });
+
+  tlItems.forEach(el => tlObserver.observe(el));
+</script>
+
+</body>
+</html>
